@@ -13,16 +13,15 @@
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
     :root {
-      --bg-white: #FFFFFF;
-      --bg-gray: #F5F5F7;
-      --bg-black: #000000;
-      --text-primary: #1D1D1F;
-      --text-black: #000000;
-      --text-secondary: #515154;
-      --text-muted: #86868B;
-      --line-light: rgba(0, 0, 0, 0.08);
-      --line-strong: rgba(0, 0, 0, 0.18);
-      --line-dark: rgba(255, 255, 255, 0.14);
+      --bg-black: #030407;
+      --bg-surface: rgba(10, 12, 18, 0.72);
+      --bg-elevated: rgba(18, 21, 30, 0.78);
+      --text-primary: #F5F5F7;
+      --text-white: #FFFFFF;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --line-light: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.22);
       --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -40,7 +39,7 @@
     }
 
     body {
-      background-color: var(--bg-white);
+      background-color: var(--bg-black);
       color: var(--text-primary);
       font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
       line-height: 1.6;
@@ -50,6 +49,7 @@
       -moz-osx-font-smoothing: grayscale;
       overflow-x: hidden;
       word-break: keep-all;
+      position: relative;
     }
 
     a {
@@ -81,6 +81,358 @@
       cursor: pointer;
     }
 
+    @keyframes codeScrollVertical {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(0, -50%, 0);
+      }
+    }
+
+    @keyframes vscodeFloat {
+      0%, 100% {
+        transform: perspective(1500px) rotateX(15deg) rotateY(-17deg) rotateZ(3.5deg) translate3d(6%, -1%, 0);
+      }
+      50% {
+        transform: perspective(1500px) rotateX(13.5deg) rotateY(-15deg) rotateZ(2.8deg) translate3d(6%, -2.2%, 12px);
+      }
+    }
+
+    .vscode-bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 74% 28%, rgba(56, 139, 253, 0.11) 0%, rgba(12, 18, 32, 0.04) 42%, transparent 70%),
+        radial-gradient(circle at 20% 78%, rgba(78, 201, 176, 0.07) 0%, transparent 58%),
+        #020305;
+    }
+
+    .vscode-ghost-stream {
+      position: absolute;
+      left: -4%;
+      top: -10%;
+      width: 46%;
+      height: 125%;
+      opacity: 0.12;
+      transform: perspective(1200px) rotateX(18deg) rotateY(16deg) rotateZ(-5deg);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.72rem;
+      line-height: 1.75;
+      color: #6A9955;
+      overflow: hidden;
+      filter: blur(0.6px);
+      mask-image: radial-gradient(ellipse at 40% 50%, black 20%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse at 40% 50%, black 20%, transparent 75%);
+    }
+
+    .vscode-ghost-track {
+      white-space: pre;
+      animation: codeScrollVertical 58s linear infinite;
+    }
+
+    .vscode-app-window {
+      position: absolute;
+      right: -6%;
+      top: 4%;
+      width: min(1140px, 86vw);
+      height: 88vh;
+      background: rgba(13, 16, 23, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 14px;
+      box-shadow:
+        0 40px 120px rgba(0, 0, 0, 0.92),
+        0 0 80px rgba(56, 139, 253, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0.42;
+      animation: vscodeFloat 18s ease-in-out infinite;
+      mask-image: linear-gradient(115deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.95) 45%, rgba(0, 0, 0, 0.85) 100%);
+      -webkit-mask-image: linear-gradient(115deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.95) 45%, rgba(0, 0, 0, 0.85) 100%);
+    }
+
+    .vscode-titlebar {
+      height: 36px;
+      background: rgba(22, 25, 34, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-family: "Inter", sans-serif;
+      font-size: 0.72rem;
+      color: #8B949E;
+      flex-shrink: 0;
+    }
+
+    .vscode-window-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .vscode-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .vscode-dot.close {
+      background-color: #FF5F56;
+    }
+
+    .vscode-dot.min {
+      background-color: #FFBD2E;
+    }
+
+    .vscode-dot.max {
+      background-color: #27C93F;
+    }
+
+    .vscode-title-text {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.71rem;
+      color: #9CA3AF;
+      letter-spacing: 0.02em;
+    }
+
+    .vscode-badge-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(56, 139, 253, 0.16);
+      color: #58A6FF;
+      border: 1px solid rgba(56, 139, 253, 0.3);
+    }
+
+    .vscode-tabs-bar {
+      height: 34px;
+      background: rgba(17, 19, 27, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: stretch;
+      padding-left: 46px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+
+    .vscode-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+      color: #6E7681;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .vscode-tab.active {
+      background: rgba(13, 16, 23, 0.98);
+      color: #E6EDF3;
+      border-top: 2px solid #388BFD;
+    }
+
+    .vscode-tab-icon {
+      font-weight: 700;
+      font-size: 0.66rem;
+    }
+
+    .vscode-tab-icon.cpp {
+      color: #569CD6;
+    }
+
+    .vscode-tab-icon.h {
+      color: #C586C0;
+    }
+
+    .vscode-tab-icon.usf {
+      color: #4EC9B0;
+    }
+
+    .vscode-breadcrumbs {
+      height: 24px;
+      background: rgba(13, 16, 23, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      padding: 0 16px 0 62px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.67rem;
+      color: #6E7681;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .vscode-body {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .vscode-activitybar {
+      width: 46px;
+      background: rgba(18, 21, 30, 0.94);
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 14px;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+
+    .vscode-act-icon {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      border-radius: 3px;
+    }
+
+    .vscode-act-icon.active {
+      border-color: #58A6FF;
+      box-shadow: -12px 0 0 -5px #58A6FF;
+    }
+
+    .vscode-editor-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      padding: 16px 0;
+      font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
+      font-size: 0.78rem;
+      line-height: 1.72;
+    }
+
+    .vscode-code-scroll-track {
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+      animation: codeScrollVertical 42s linear infinite;
+    }
+
+    .vscode-code-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vscode-line {
+      display: flex;
+      padding: 0 20px 0 0;
+      white-space: pre;
+    }
+
+    .vscode-line.active-line {
+      background: rgba(56, 139, 253, 0.09);
+    }
+
+    .vscode-ln {
+      width: 48px;
+      text-align: right;
+      padding-right: 18px;
+      color: #484F58;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .vscode-code-text {
+      color: #D4D4D4;
+    }
+
+    .tok-kw {
+      color: #569CD6;
+    }
+
+    .tok-ctrl {
+      color: #C586C0;
+    }
+
+    .tok-type {
+      color: #4EC9B0;
+    }
+
+    .tok-fn {
+      color: #DCDCAA;
+    }
+
+    .tok-num {
+      color: #B5CEA8;
+    }
+
+    .tok-str {
+      color: #CE9178;
+    }
+
+    .tok-var {
+      color: #9CDCFE;
+    }
+
+    .vscode-minimap {
+      width: 74px;
+      border-left: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(10, 12, 18, 0.6);
+      padding: 12px 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .vscode-minimap-track {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 2.2px;
+      line-height: 4px;
+      letter-spacing: 0.4px;
+      color: rgba(156, 220, 254, 0.45);
+      white-space: pre;
+      animation: codeScrollVertical 42s linear infinite;
+    }
+
+    .vscode-statusbar {
+      height: 24px;
+      background: #0D1117;
+      border-top: 1px solid rgba(56, 139, 253, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.66rem;
+      color: #8B949E;
+      flex-shrink: 0;
+    }
+
+    .vscode-status-left,
+    .vscode-status-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .vscode-status-branch {
+      color: #58A6FF;
+      font-weight: 600;
+    }
+
+    .vscode-vignette-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 28% 36%, rgba(3, 4, 7, 0.88) 0%, rgba(3, 4, 7, 0.52) 52%, rgba(3, 4, 7, 0.78) 100%),
+        linear-gradient(180deg, rgba(3, 4, 7, 0.7) 0%, rgba(3, 4, 7, 0.35) 35%, rgba(3, 4, 7, 0.72) 100%);
+    }
+
+    .navbar,
+    main,
+    .footer {
+      position: relative;
+      z-index: 2;
+    }
+
     .container {
       width: 100%;
       max-width: 1320px;
@@ -106,7 +458,7 @@
       position: sticky;
       top: 0;
       z-index: 200;
-      background-color: rgba(255, 255, 255, 0.86);
+      background-color: rgba(4, 6, 10, 0.82);
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 1px solid var(--line-light);
@@ -130,7 +482,7 @@
       font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: -0.04em;
-      color: var(--text-black);
+      color: var(--text-white);
     }
 
     .status-badge {
@@ -148,7 +500,8 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background-color: var(--text-black);
+      background-color: #4EC9B0;
+      box-shadow: 0 0 8px #4EC9B0;
     }
 
     .nav-links {
@@ -165,26 +518,24 @@
     }
 
     .nav-links a:hover {
-      color: var(--text-black);
+      color: var(--text-white);
     }
 
     .nav-cta {
-      color: var(--text-black) !important;
+      color: var(--bg-black) !important;
       font-weight: 600;
       padding: 6px 14px;
       border-radius: 980px;
-      background-color: var(--bg-gray);
-      transition: background-color 0.25s ease, color 0.25s ease !important;
+      background-color: var(--text-white);
+      transition: opacity 0.25s ease !important;
     }
 
     .nav-cta:hover {
-      background-color: var(--text-black);
-      color: var(--bg-white) !important;
+      opacity: 0.86;
     }
 
     .hero {
       padding: 136px 0 96px;
-      background-color: var(--bg-white);
     }
 
     .hero-inner {
@@ -199,7 +550,7 @@
       font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--text-muted);
+      color: #58A6FF;
       margin-bottom: 28px;
     }
 
@@ -208,9 +559,10 @@
       font-weight: 800;
       line-height: 1.06;
       letter-spacing: -0.045em;
-      color: var(--text-black);
+      color: var(--text-white);
       max-width: 1120px;
       margin-bottom: 36px;
+      text-shadow: 0 8px 36px rgba(0, 0, 0, 0.75);
     }
 
     .hero-subtitle {
@@ -224,7 +576,7 @@
     }
 
     .hero-subtitle strong {
-      color: var(--text-black);
+      color: var(--text-white);
       font-weight: 600;
     }
 
@@ -242,7 +594,7 @@
     .skill-badge {
       font-size: 0.84rem;
       font-weight: 500;
-      color: var(--text-secondary);
+      color: var(--text-primary);
       letter-spacing: -0.01em;
       display: inline-flex;
       align-items: center;
@@ -254,9 +606,8 @@
       width: 4px;
       height: 4px;
       border-radius: 50%;
-      background-color: var(--text-black);
+      background-color: #58A6FF;
       margin-right: 9px;
-      opacity: 0.45;
     }
 
     .hero-actions {
@@ -272,8 +623,8 @@
       align-items: center;
       justify-content: center;
       padding: 15px 30px;
-      background-color: var(--text-black);
-      color: var(--bg-white);
+      background-color: var(--text-white);
+      color: var(--bg-black);
       font-size: 0.94rem;
       font-weight: 600;
       letter-spacing: -0.015em;
@@ -282,7 +633,7 @@
     }
 
     .btn-solid:hover {
-      opacity: 0.84;
+      opacity: 0.88;
       transform: translateY(-1px);
     }
 
@@ -291,8 +642,8 @@
       align-items: center;
       justify-content: center;
       padding: 15px 28px;
-      background-color: transparent;
-      color: var(--text-black);
+      background-color: rgba(255, 255, 255, 0.04);
+      color: var(--text-white);
       font-size: 0.94rem;
       font-weight: 600;
       letter-spacing: -0.015em;
@@ -302,8 +653,8 @@
     }
 
     .btn-outline:hover {
-      background-color: var(--bg-gray);
-      border-color: var(--text-black);
+      background-color: rgba(255, 255, 255, 0.12);
+      border-color: var(--text-white);
     }
 
     .trust-strip {
@@ -312,7 +663,7 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 40px;
       padding-top: 40px;
-      border-top: 1px solid var(--text-black);
+      border-top: 1px solid var(--line-strong);
     }
 
     .trust-item {
@@ -325,7 +676,7 @@
       font-size: clamp(1.35rem, 2vw, 1.75rem);
       font-weight: 700;
       letter-spacing: -0.035em;
-      color: var(--text-black);
+      color: var(--text-white);
       line-height: 1.2;
     }
 
@@ -338,7 +689,9 @@
 
     .reviews-ticker-section {
       padding: 88px 0;
-      background-color: var(--bg-gray);
+      background-color: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid var(--line-light);
       border-bottom: 1px solid var(--line-light);
       overflow: hidden;
@@ -365,7 +718,7 @@
       font-size: 0.72rem;
       font-weight: 600;
       letter-spacing: 0.14em;
-      color: var(--text-muted);
+      color: #58A6FF;
       text-transform: uppercase;
     }
 
@@ -373,7 +726,7 @@
       font-size: clamp(1.5rem, 2.5vw, 2.1rem);
       font-weight: 700;
       letter-spacing: -0.035em;
-      color: var(--text-black);
+      color: var(--text-white);
     }
 
     .reviews-summary-score {
@@ -406,7 +759,7 @@
     .review-comment-card {
       width: 400px;
       flex-shrink: 0;
-      background-color: var(--bg-white);
+      background-color: rgba(16, 19, 27, 0.88);
       border: 1px solid var(--line-light);
       padding: 32px;
       display: flex;
@@ -437,10 +790,10 @@
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      background-color: var(--text-black);
-      color: var(--bg-white);
+      background-color: var(--text-white);
+      color: var(--bg-black);
       font-size: 0.82rem;
-      font-weight: 600;
+      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -462,14 +815,14 @@
     .reviewer-name {
       font-size: 0.92rem;
       font-weight: 600;
-      color: var(--text-black);
+      color: var(--text-white);
     }
 
     .verified-buyer-pill {
       font-size: 0.68rem;
       font-weight: 600;
-      color: var(--text-secondary);
-      background-color: var(--bg-gray);
+      color: #4EC9B0;
+      background-color: rgba(78, 201, 176, 0.12);
       padding: 2px 7px;
     }
 
@@ -484,12 +837,12 @@
       gap: 6px;
       font-size: 0.82rem;
       font-weight: 700;
-      color: var(--text-black);
+      color: var(--text-white);
     }
 
     .review-stars {
       letter-spacing: 1px;
-      color: var(--text-black);
+      color: #F59E0B;
     }
 
     .review-score-num {
@@ -516,22 +869,25 @@
     }
 
     .purchase-item-name {
-      color: var(--text-muted);
+      color: var(--text-secondary);
       font-weight: 500;
     }
 
     .purchase-price-tag {
-      color: var(--text-black);
+      color: var(--text-white);
       font-weight: 600;
     }
 
     .section {
       padding: 160px 0;
-      background-color: var(--bg-white);
     }
 
     .section-gray {
-      background-color: var(--bg-gray);
+      background-color: var(--bg-surface);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line-light);
+      border-bottom: 1px solid var(--line-light);
     }
 
     .section-header,
@@ -554,7 +910,7 @@
       font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--text-muted);
+      color: #58A6FF;
       margin-bottom: 16px;
     }
 
@@ -563,7 +919,7 @@
       font-weight: 800;
       line-height: 1.1;
       letter-spacing: -0.04em;
-      color: var(--text-black);
+      color: var(--text-white);
       margin-bottom: 20px;
     }
 
@@ -576,7 +932,7 @@
     }
 
     .section-desc strong {
-      color: var(--text-black);
+      color: var(--text-white);
       font-weight: 600;
     }
 
@@ -591,17 +947,17 @@
       padding: 12px 0;
       font-size: 0.9rem;
       font-weight: 500;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       position: relative;
       transition: color 0.25s ease;
     }
 
     .filter-btn:hover {
-      color: var(--text-black);
+      color: var(--text-white);
     }
 
     .filter-btn.active {
-      color: var(--text-black);
+      color: var(--text-white);
       font-weight: 700;
     }
 
@@ -612,13 +968,14 @@
       right: 0;
       bottom: -1px;
       height: 2px;
-      background-color: var(--text-black);
+      background-color: var(--text-white);
     }
 
     .topology-showcase {
       margin-bottom: 140px;
-      background-color: var(--bg-black);
-      color: var(--bg-white);
+      background-color: rgba(12, 15, 22, 0.9);
+      border: 1px solid var(--line-light);
+      color: var(--text-white);
       padding: 64px;
     }
 
@@ -628,24 +985,20 @@
       gap: 36px;
       margin-bottom: 44px;
       padding-bottom: 36px;
-      border-bottom: 1px solid var(--line-dark);
-    }
-
-    .topology-title-wrap .section-label {
-      color: rgba(255, 255, 255, 0.55);
+      border-bottom: 1px solid var(--line-light);
     }
 
     .topology-title-wrap h3 {
       font-size: clamp(1.65rem, 2.8vw, 2.4rem);
       font-weight: 700;
       letter-spacing: -0.035em;
-      color: var(--bg-white);
+      color: var(--text-white);
       margin-bottom: 12px;
     }
 
     .topology-title-wrap p {
       font-size: 1rem;
-      color: rgba(255, 255, 255, 0.68);
+      color: var(--text-secondary);
       line-height: 1.6;
     }
 
@@ -660,28 +1013,28 @@
       padding: 16px 20px;
       font-size: 0.86rem;
       font-weight: 500;
-      color: rgba(255, 255, 255, 0.6);
-      border-top: 2px solid rgba(255, 255, 255, 0.2);
+      color: var(--text-secondary);
+      border-top: 2px solid rgba(255, 255, 255, 0.16);
       transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
     }
 
     .topo-tab:hover {
-      color: var(--bg-white);
+      color: var(--text-white);
       border-top-color: rgba(255, 255, 255, 0.55);
     }
 
     .topo-tab.active {
-      color: var(--bg-white);
+      color: var(--text-white);
       font-weight: 600;
-      border-top-color: var(--bg-white);
-      background-color: rgba(255, 255, 255, 0.05);
+      border-top-color: var(--text-white);
+      background-color: rgba(255, 255, 255, 0.06);
     }
 
     .topology-stage {
       position: relative;
       cursor: zoom-in;
       overflow: hidden;
-      background-color: #080808;
+      background-color: #050608;
     }
 
     .topology-stage img {
@@ -702,7 +1055,7 @@
       gap: 24px;
       padding-top: 24px;
       margin-top: 24px;
-      border-top: 1px solid var(--line-dark);
+      border-top: 1px solid var(--line-light);
     }
 
     .topology-caption-text {
@@ -714,20 +1067,20 @@
     .topology-caption-text strong {
       font-size: 1.05rem;
       font-weight: 600;
-      color: var(--bg-white);
+      color: var(--text-white);
     }
 
     .topology-caption-text span {
       font-size: 0.88rem;
-      color: rgba(255, 255, 255, 0.65);
+      color: var(--text-secondary);
     }
 
     .topology-zoom-hint {
       font-family: "JetBrains Mono", "Inter", monospace;
       font-size: 0.76rem;
-      color: rgba(255, 255, 255, 0.75);
+      color: var(--text-primary);
       padding: 8px 16px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      border: 1px solid var(--line-strong);
       white-space: nowrap;
     }
 
@@ -757,7 +1110,7 @@
 
     .work-item:nth-child(3) {
       grid-column: span 5;
-      margin-top: 64px;
+      margin-top: 56px;
     }
 
     .work-item:nth-child(4) {
@@ -770,22 +1123,31 @@
     }
 
     .work-item:nth-child(6) {
-      grid-column: span 12;
-    }
-
-    .work-item:nth-child(7) {
-      grid-column: span 6;
-    }
-
-    .work-item:nth-child(8) {
-      grid-column: span 6;
-    }
-
-    .work-item:nth-child(9) {
       grid-column: span 7;
     }
 
+    .work-item:nth-child(7) {
+      grid-column: span 5;
+      margin-top: 48px;
+    }
+
+    .work-item:nth-child(8) {
+      grid-column: span 12;
+    }
+
+    .work-item:nth-child(9) {
+      grid-column: span 6;
+    }
+
     .work-item:nth-child(10) {
+      grid-column: span 6;
+    }
+
+    .work-item:nth-child(11) {
+      grid-column: span 7;
+    }
+
+    .work-item:nth-child(12) {
       grid-column: span 5;
       margin-top: 48px;
     }
@@ -797,7 +1159,8 @@
     .work-image-wrap {
       position: relative;
       overflow: hidden;
-      background-color: #0D0D0F;
+      background-color: #0B0D13;
+      border: 1px solid var(--line-light);
     }
 
     .work-image-wrap img {
@@ -808,7 +1171,7 @@
     }
 
     .work-item:nth-child(1) .work-image-wrap img,
-    .work-item:nth-child(6) .work-image-wrap img {
+    .work-item:nth-child(8) .work-image-wrap img {
       aspect-ratio: 21 / 10;
     }
 
@@ -821,8 +1184,9 @@
       right: 20px;
       bottom: 20px;
       padding: 8px 14px;
-      background-color: rgba(0, 0, 0, 0.72);
-      color: var(--bg-white);
+      background-color: rgba(0, 0, 0, 0.78);
+      color: var(--text-white);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       font-size: 0.75rem;
       font-weight: 500;
       opacity: 0;
@@ -853,14 +1217,14 @@
       font-size: clamp(1.25rem, 1.8vw, 1.65rem);
       font-weight: 700;
       letter-spacing: -0.03em;
-      color: var(--text-black);
+      color: var(--text-white);
     }
 
     .work-tag {
       font-family: "JetBrains Mono", "Inter", monospace;
       font-size: 0.74rem;
       font-weight: 600;
-      color: var(--text-muted);
+      color: #4EC9B0;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       flex-shrink: 0;
@@ -875,7 +1239,7 @@
     .spec-pillars-grid {
       display: flex;
       flex-direction: column;
-      border-top: 1px solid var(--text-black);
+      border-top: 1px solid var(--line-strong);
     }
 
     .spec-pillar-card {
@@ -883,7 +1247,7 @@
       grid-template-columns: 5fr 7fr;
       gap: 64px;
       padding: 72px 0;
-      border-bottom: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line-light);
       align-items: start;
     }
 
@@ -892,7 +1256,7 @@
       font-size: 0.74rem;
       font-weight: 600;
       letter-spacing: 0.12em;
-      color: var(--text-muted);
+      color: #58A6FF;
       margin-bottom: 14px;
     }
 
@@ -900,7 +1264,7 @@
       font-size: clamp(1.65rem, 2.6vw, 2.35rem);
       font-weight: 800;
       letter-spacing: -0.035em;
-      color: var(--text-black);
+      color: var(--text-white);
       line-height: 1.2;
     }
 
@@ -927,7 +1291,7 @@
       font-family: "Inter", sans-serif;
       font-size: 0.9rem;
       font-weight: 700;
-      color: var(--text-black);
+      color: #4EC9B0;
       margin-top: 3px;
       flex-shrink: 0;
     }
@@ -942,7 +1306,7 @@
       font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: -0.025em;
-      color: var(--text-black);
+      color: var(--text-white);
     }
 
     .spec-check-text span {
@@ -954,8 +1318,9 @@
     .spec-summary-banner {
       margin-top: 88px;
       padding: 64px;
-      background-color: var(--bg-black);
-      color: var(--bg-white);
+      background-color: rgba(16, 20, 28, 0.9);
+      border: 1px solid var(--line-light);
+      color: var(--text-white);
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
@@ -972,13 +1337,13 @@
       font-weight: 800;
       letter-spacing: -0.035em;
       margin-bottom: 14px;
-      color: var(--bg-white);
+      color: var(--text-white);
     }
 
     .spec-summary-left p {
       font-size: 1rem;
       line-height: 1.65;
-      color: rgba(255, 255, 255, 0.72);
+      color: var(--text-secondary);
     }
 
     .spec-summary-tags {
@@ -990,16 +1355,17 @@
     .spec-summary-tag {
       font-family: "JetBrains Mono", "Inter", monospace;
       font-size: 0.78rem;
-      color: var(--bg-white);
+      color: #9CDCFE;
       padding: 8px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(156, 220, 254, 0.25);
+      background: rgba(56, 139, 253, 0.08);
     }
 
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      border-top: 1px solid var(--text-black);
-      border-bottom: 1px solid var(--line-strong);
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line-light);
     }
 
     .card {
@@ -1020,7 +1386,7 @@
       font-size: 0.74rem;
       font-weight: 600;
       letter-spacing: 0.12em;
-      color: var(--text-muted);
+      color: #58A6FF;
       margin-bottom: 20px;
     }
 
@@ -1028,7 +1394,7 @@
       font-size: clamp(1.5rem, 2.2vw, 2rem);
       font-weight: 800;
       letter-spacing: -0.035em;
-      color: var(--text-black);
+      color: var(--text-white);
       margin-bottom: 18px;
       line-height: 1.25;
     }
@@ -1047,13 +1413,13 @@
       border-top: 1px solid var(--line-light);
       font-size: 0.88rem;
       font-weight: 600;
-      color: var(--text-black);
+      color: var(--text-white);
     }
 
     .pricing-list {
       display: flex;
       flex-direction: column;
-      border-top: 2px solid var(--text-black);
+      border-top: 2px solid var(--text-white);
       margin-bottom: 96px;
     }
 
@@ -1063,13 +1429,13 @@
       justify-content: space-between;
       gap: 32px;
       padding: 40px 16px;
-      border-bottom: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line-light);
       cursor: pointer;
       transition: background-color 0.25s ease, padding-left 0.3s var(--ease-apple);
     }
 
     .pricing-row:hover {
-      background-color: var(--bg-gray);
+      background-color: rgba(255, 255, 255, 0.05);
       padding-left: 28px;
     }
 
@@ -1077,7 +1443,7 @@
       font-size: clamp(1.35rem, 2vw, 1.75rem);
       font-weight: 700;
       letter-spacing: -0.03em;
-      color: var(--text-black);
+      color: var(--text-white);
       margin-bottom: 6px;
     }
 
@@ -1097,13 +1463,13 @@
       font-size: clamp(1.35rem, 2.2vw, 1.85rem);
       font-weight: 800;
       letter-spacing: -0.035em;
-      color: var(--text-black);
+      color: var(--text-white);
     }
 
     .pricing-select-tag {
       font-size: 0.82rem;
       font-weight: 600;
-      color: var(--text-black);
+      color: var(--text-white);
       padding: 8px 16px;
       border: 1px solid var(--line-strong);
       border-radius: 980px;
@@ -1111,9 +1477,9 @@
     }
 
     .pricing-row:hover .pricing-select-tag {
-      background-color: var(--text-black);
-      color: var(--bg-white);
-      border-color: var(--text-black);
+      background-color: var(--text-white);
+      color: var(--bg-black);
+      border-color: var(--text-white);
     }
 
     .quick-quote-box {
@@ -1129,7 +1495,7 @@
       font-size: clamp(1.6rem, 2.4vw, 2.1rem);
       font-weight: 800;
       letter-spacing: -0.035em;
-      color: var(--text-black);
+      color: var(--text-white);
       margin-bottom: 12px;
     }
 
@@ -1138,6 +1504,10 @@
       color: var(--text-secondary);
       line-height: 1.65;
       margin-bottom: 36px;
+    }
+
+    .quote-form-sub strong {
+      color: var(--text-white);
     }
 
     .form-grid {
@@ -1155,7 +1525,7 @@
     .form-group label {
       font-size: 0.84rem;
       font-weight: 600;
-      color: var(--text-black);
+      color: var(--text-white);
       letter-spacing: -0.01em;
     }
 
@@ -1163,15 +1533,20 @@
       width: 100%;
       padding: 14px 0;
       font-size: 1rem;
-      color: var(--text-black);
+      color: var(--text-white);
       border-bottom: 1px solid var(--line-strong);
       border-radius: 0;
       transition: border-color 0.25s ease;
     }
 
+    select.form-control option {
+      background-color: #0D1117;
+      color: var(--text-white);
+    }
+
     .form-control:focus {
       outline: none;
-      border-bottom-color: var(--text-black);
+      border-bottom-color: #58A6FF;
     }
 
     textarea.form-control {
@@ -1180,13 +1555,14 @@
     }
 
     .quote-preview-panel {
-      background-color: var(--bg-gray);
+      background-color: rgba(13, 17, 23, 0.92);
       padding: 40px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 32px;
-      border-top: 2px solid var(--text-black);
+      border: 1px solid var(--line-light);
+      border-top: 2px solid #58A6FF;
     }
 
     .quote-preview-label {
@@ -1194,13 +1570,13 @@
       font-size: 0.72rem;
       font-weight: 600;
       letter-spacing: 0.1em;
-      color: var(--text-muted);
+      color: #58A6FF;
     }
 
     .quote-preview-text {
       font-size: 0.94rem;
       line-height: 1.75;
-      color: var(--text-black);
+      color: var(--text-primary);
       white-space: pre-wrap;
       padding: 20px 0;
       border-top: 1px solid var(--line-light);
@@ -1209,8 +1585,7 @@
 
     .contact-box {
       padding: 160px 0;
-      background-color: var(--bg-black);
-      color: var(--bg-white);
+      border-top: 1px solid var(--line-light);
     }
 
     .contact-card {
@@ -1220,28 +1595,24 @@
       max-width: 860px;
     }
 
-    .contact-card .section-label {
-      color: rgba(255, 255, 255, 0.55);
-    }
-
     .contact-title {
       font-size: clamp(2.4rem, 5vw, 4.2rem);
       font-weight: 800;
       letter-spacing: -0.045em;
       line-height: 1.1;
-      color: var(--bg-white);
+      color: var(--text-white);
       margin-bottom: 24px;
     }
 
     .contact-sub {
       font-size: clamp(1rem, 1.4vw, 1.2rem);
       line-height: 1.7;
-      color: rgba(255, 255, 255, 0.72);
+      color: var(--text-secondary);
       margin-bottom: 44px;
     }
 
     .contact-sub strong {
-      color: var(--bg-white);
+      color: var(--text-white);
       font-weight: 600;
     }
 
@@ -1250,8 +1621,8 @@
       align-items: center;
       justify-content: center;
       padding: 18px 36px;
-      background-color: var(--bg-white);
-      color: var(--text-black);
+      background-color: var(--text-white);
+      color: var(--bg-black);
       font-size: 1rem;
       font-weight: 700;
       letter-spacing: -0.02em;
@@ -1266,9 +1637,9 @@
 
     .footer {
       padding: 48px 0;
-      background-color: var(--bg-black);
-      color: rgba(255, 255, 255, 0.55);
-      border-top: 1px solid var(--line-dark);
+      background-color: rgba(3, 4, 7, 0.94);
+      color: var(--text-muted);
+      border-top: 1px solid var(--line-light);
       font-size: 0.84rem;
     }
 
@@ -1290,7 +1661,7 @@
     }
 
     .footer-links a:hover {
-      color: var(--bg-white);
+      color: var(--text-white);
     }
 
     .lightbox {
@@ -1342,7 +1713,7 @@
       height: 48px;
       border-radius: 50%;
       background-color: rgba(255, 255, 255, 0.12);
-      color: var(--bg-white);
+      color: var(--text-white);
       font-size: 1.1rem;
       display: flex;
       align-items: center;
@@ -1367,9 +1738,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 24px;
-      color: var(--bg-white);
+      color: var(--text-white);
       padding-top: 16px;
-      border-top: 1px solid var(--line-dark);
+      border-top: 1px solid var(--line-light);
     }
 
     .lightbox-title {
@@ -1380,13 +1751,13 @@
 
     .lightbox-desc {
       font-size: 0.88rem;
-      color: rgba(255, 255, 255, 0.68);
+      color: var(--text-secondary);
     }
 
     .lightbox-close {
       padding: 10px 20px;
       border: 1px solid rgba(255, 255, 255, 0.3);
-      color: var(--bg-white);
+      color: var(--text-white);
       font-size: 0.84rem;
       font-weight: 500;
       border-radius: 980px;
@@ -1394,8 +1765,8 @@
     }
 
     .lightbox-close:hover {
-      background-color: var(--bg-white);
-      color: var(--text-black);
+      background-color: var(--text-white);
+      color: var(--bg-black);
     }
 
     .toast {
@@ -1404,12 +1775,12 @@
       left: 50%;
       transform: translate(-50%, 120%);
       z-index: 1200;
-      background-color: var(--text-black);
-      color: var(--bg-white);
+      background-color: var(--text-white);
+      color: var(--bg-black);
       padding: 14px 26px;
       border-radius: 980px;
       font-size: 0.88rem;
-      font-weight: 500;
+      font-weight: 600;
       opacity: 0;
       transition: transform 0.35s var(--ease-apple), opacity 0.35s ease;
     }
@@ -1438,13 +1809,15 @@
       .work-item:nth-child(7),
       .work-item:nth-child(8),
       .work-item:nth-child(9),
-      .work-item:nth-child(10) {
+      .work-item:nth-child(10),
+      .work-item:nth-child(11),
+      .work-item:nth-child(12) {
         grid-column: span 6;
         margin-top: 0;
       }
 
       .work-item:nth-child(1),
-      .work-item:nth-child(6) {
+      .work-item:nth-child(8) {
         grid-column: span 12;
       }
 
@@ -1483,6 +1856,12 @@
 
       .nav-links a:not(.nav-cta) {
         display: none;
+      }
+
+      .vscode-app-window {
+        width: 130vw;
+        right: -25vw;
+        opacity: 0.28;
       }
 
       .hero {
@@ -1524,7 +1903,9 @@
       .work-item:nth-child(7),
       .work-item:nth-child(8),
       .work-item:nth-child(9),
-      .work-item:nth-child(10) {
+      .work-item:nth-child(10),
+      .work-item:nth-child(11),
+      .work-item:nth-child(12) {
         grid-column: span 12;
       }
 
@@ -1550,6 +1931,88 @@
   </style>
 </head>
 <body>
+
+  <div class="vscode-bg-stage" aria-hidden="true">
+    <div class="vscode-ghost-stream">
+      <div class="vscode-ghost-track" id="vscodeGhostTrack"></div>
+    </div>
+
+    <div class="vscode-app-window">
+      <div class="vscode-titlebar">
+        <div class="vscode-window-dots">
+          <span class="vscode-dot close"></span>
+          <span class="vscode-dot min"></span>
+          <span class="vscode-dot max"></span>
+        </div>
+        <div class="vscode-title-text">WaterPlaneActor.cpp — UnrealEngine5_WaterSystem — Visual Studio Code</div>
+        <span class="vscode-badge-tag">C++20 · UE 5.4</span>
+      </div>
+
+      <div class="vscode-tabs-bar">
+        <div class="vscode-tab active">
+          <span class="vscode-tab-icon cpp">C++</span>
+          <span>WaterPlaneActor.cpp</span>
+        </div>
+        <div class="vscode-tab">
+          <span class="vscode-tab-icon h">H</span>
+          <span>WaterWaveSolver.h</span>
+        </div>
+        <div class="vscode-tab">
+          <span class="vscode-tab-icon usf">USF</span>
+          <span>WaterRefractionPBR.usf</span>
+        </div>
+        <div class="vscode-tab">
+          <span class="vscode-tab-icon cpp">C++</span>
+          <span>D3D11CustomRenderer.cpp</span>
+        </div>
+      </div>
+
+      <div class="vscode-breadcrumbs">
+        <span>Source</span>
+        <span>›</span>
+        <span>WaterSystem</span>
+        <span>›</span>
+        <span>Private</span>
+        <span>›</span>
+        <span style="color: #9CDCFE;">WaterPlaneActor.cpp</span>
+        <span>›</span>
+        <span style="color: #DCDCAA;">AWaterPlaneActor::UpdateWaveSimulation</span>
+      </div>
+
+      <div class="vscode-body">
+        <div class="vscode-activitybar">
+          <span class="vscode-act-icon active"></span>
+          <span class="vscode-act-icon"></span>
+          <span class="vscode-act-icon"></span>
+          <span class="vscode-act-icon"></span>
+        </div>
+
+        <div class="vscode-editor-viewport">
+          <div class="vscode-code-scroll-track" id="vscodeCodeTrack"></div>
+        </div>
+
+        <div class="vscode-minimap">
+          <div class="vscode-minimap-track" id="vscodeMinimapTrack"></div>
+        </div>
+      </div>
+
+      <div class="vscode-statusbar">
+        <div class="vscode-status-left">
+          <span class="vscode-status-branch">main*</span>
+          <span>0 Errors · 0 Warnings</span>
+          <span>ParallelFor (Multithreaded Wave Solver)</span>
+        </div>
+        <div class="vscode-status-right">
+          <span>Ln 132, Col 38</span>
+          <span>UTF-8</span>
+          <span>C++ (Unreal Engine 5)</span>
+          <span>.cute06</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="vscode-vignette-overlay"></div>
+  </div>
 
   <header class="navbar">
     <div class="container navbar-inner">
@@ -1955,6 +2418,46 @@
                 <span class="work-tag">Unreal Engine 5</span>
               </div>
               <p class="work-sub">실시간 빗방울 파문, 젖은 암석 표면 PBR 셰이딩 및 수면 반사 최적화 씬</p>
+            </div>
+          </article>
+
+          <article
+            class="work-item reveal"
+            data-category="ue5"
+            data-full-src="assets/water.png"
+            data-title="커스텀 워터 맵 (Water Map) — 실시간 파도·수중 굴절 &amp; 부력 시뮬레이션"
+            data-desc="AWaterPlaneActor C++ 멀티스레드(ParallelFor) 정점 변위 솔버를 통해 구현한 실시간 파도, 바닥 체커보드 수중 굴절(Refraction) 및 부력 물리 시뮬레이션"
+          >
+            <div class="work-image-wrap">
+              <img src="assets/water.png" alt="언리얼 엔진 5 커스텀 워터 맵 실시간 파도 및 부력 시뮬레이션" loading="lazy" />
+              <span class="zoom-badge">클릭하여 확대 보기 +</span>
+            </div>
+            <div class="work-caption">
+              <div class="work-title-row">
+                <h3 class="work-title">커스텀 워터 맵 — 실시간 파도·굴절 &amp; 부력 물리</h3>
+                <span class="work-tag">UE5 C++ Water Map</span>
+              </div>
+              <p class="work-sub">AWaterPlaneActor C++ 멀티스레드 파도 솔버, 수중 굴절(Refraction) 및 부력 오브젝트 연동</p>
+            </div>
+          </article>
+
+          <article
+            class="work-item reveal"
+            data-category="ue5"
+            data-full-src="assets/water2.png"
+            data-title="커스텀 워터 맵 (Water Map) — 보트 항적(Wake) &amp; 충격 파문(Ripple) 시뮬레이션"
+            data-desc="FWaterWaveSolver::EvaluateBoatWakes 및 EvaluateImpactRipples 연산을 통해 보트 이동 궤적에 따라 실시간으로 갈라지는 항적 파동과 수면 포말(Foam) 연출"
+          >
+            <div class="work-image-wrap">
+              <img src="assets/water2.png" alt="언리얼 엔진 5 워터 맵 보트 항적 및 충격 파문 시뮬레이션" loading="lazy" />
+              <span class="zoom-badge">클릭하여 확대 보기 +</span>
+            </div>
+            <div class="work-caption">
+              <div class="work-title-row">
+                <h3 class="work-title">커스텀 워터 맵 — 보트 항적(Wake) &amp; 포말 셰이더</h3>
+                <span class="work-tag">UE5 C++ + Shader</span>
+              </div>
+              <p class="work-sub">보트 이동 궤적 항적(EvaluateBoatWakes), 충격 파문 및 동적 노멀·탄젠트 실시간 재계산</p>
             </div>
           </article>
 
@@ -2472,6 +2975,280 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
+    const SAMPLE_CODE_RAW = `void AWaterPlaneActor::UpdateWaveSimulation(float TimeSeconds)
+{
+    if (!IsWaterMeshValid() || BaseVertices.IsEmpty() || BaseVertices.Num() != CurrentVertices.Num())
+    {
+        return;
+    }
+
+    if (bEnableWaves)
+    {
+        FWaterWaveSolver::PrepareWaves(Waves, GlobalWaveAmplitudeScale, PreparedWavesCache);
+    }
+    else
+    {
+        PreparedWavesCache.Reset();
+    }
+
+    const bool bHasRipples = ImpactRippleSettings.bEnableImpactRipples && !ActiveRipples.IsEmpty();
+    const bool bHasWakes = WakeSettings.bEnableBoatWakes && !ActiveWakeSegments.IsEmpty();
+
+    if (PreparedWavesCache.IsEmpty() && !bHasRipples && !bHasWakes)
+    {
+        ResetToFlatSurface();
+        return;
+    }
+
+    const int32 NumVertices = BaseVertices.Num();
+    const FTransform Transform = GetActorTransform();
+    const bool bUseEdgeMask = GridSettings.bGenerateEdgeFadeVertexColor && VertexColors.Num() == NumVertices;
+
+    auto UpdateVertex = [&](int32 Index)
+    {
+        const FVector& BasePosition = BaseVertices[Index];
+        const FVector WorldPosition = Transform.TransformPosition(BasePosition);
+        const FVector2D WorldXY(WorldPosition.X, WorldPosition.Y);
+
+        const float EdgeMask = bUseEdgeMask ? VertexColors[Index].R : 1.0f;
+
+        FVector WorldOffset = FVector::ZeroVector;
+        FVector WorldNormal = FVector::UpVector;
+        FVector WorldTangent(1.0f, 0.0f, 0.0f);
+
+        if (!PreparedWavesCache.IsEmpty())
+        {
+            FWaterWaveSolver::EvaluateDisplacementAndBasis(
+                WorldXY,
+                TimeSeconds,
+                PreparedWavesCache,
+                WaveRandomnessSettings,
+                EdgeMask,
+                WorldOffset,
+                WorldNormal,
+                WorldTangent
+            );
+        }
+
+        const FVector2D SamplePosition = WorldXY + FVector2D(WorldOffset.X, WorldOffset.Y);
+
+        float ExtraHeight = 0.0f;
+        float SlopeX = 0.0f;
+        float SlopeY = 0.0f;
+
+        if (bHasRipples)
+        {
+            float RippleHeight = 0.0f;
+            float RippleSlopeX = 0.0f;
+            float RippleSlopeY = 0.0f;
+
+            FWaterWaveSolver::EvaluateImpactRipples(
+                SamplePosition,
+                TimeSeconds,
+                ActiveRipples,
+                RippleHeight,
+                RippleSlopeX,
+                RippleSlopeY
+            );
+
+            ExtraHeight += RippleHeight;
+            SlopeX += RippleSlopeX;
+            SlopeY += RippleSlopeY;
+        }
+
+        if (bHasWakes)
+        {
+            float WakeHeight = 0.0f;
+            float WakeSlopeX = 0.0f;
+            float WakeSlopeY = 0.0f;
+
+            FWaterWaveSolver::EvaluateBoatWakes(
+                SamplePosition,
+                TimeSeconds,
+                ActiveWakeSegments,
+                WakeSettings,
+                WakeHeight,
+                WakeSlopeX,
+                WakeSlopeY
+            );
+
+            ExtraHeight += WakeHeight;
+            SlopeX += WakeSlopeX;
+            SlopeY += WakeSlopeY;
+        }
+
+        if (bHasRipples || bHasWakes)
+        {
+            WorldOffset.Z += ExtraHeight * EdgeMask;
+
+            WorldNormal = (
+                WorldNormal + FVector(-SlopeX * EdgeMask, -SlopeY * EdgeMask, 0.0f)
+            ).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+
+            WorldTangent = FVector(
+                1.0f,
+                0.0f,
+                WorldTangent.Z + SlopeX * EdgeMask
+            ).GetSafeNormal(UE_SMALL_NUMBER, FVector(1.0f, 0.0f, 0.0f));
+        }
+
+        const FVector LocalOffset = Transform.InverseTransformVectorNoScale(WorldOffset);
+        const FVector LocalNormal = Transform.InverseTransformVectorNoScale(WorldNormal).GetSafeNormal();
+        const FVector LocalTangent = Transform.InverseTransformVectorNoScale(WorldTangent).GetSafeNormal();
+
+        CurrentVertices[Index] = BasePosition + LocalOffset;
+        Normals[Index] = LocalNormal;
+        Tangents[Index] = FProcMeshTangent(LocalTangent, false);
+    };
+
+    constexpr int32 ParallelThreshold = 1024;
+
+    if (bUseMultithreadedWaveUpdate && NumVertices >= ParallelThreshold)
+    {
+        ParallelFor(NumVertices, UpdateVertex);
+    }
+    else
+    {
+        for (int32 Index = 0; Index < NumVertices; ++Index)
+        {
+            UpdateVertex(Index);
+        }
+    }
+
+    UploadDynamicWaveFrameToComponent();
+}
+
+void AWaterPlaneActor::ResetToFlatSurface()
+{
+    if (!IsWaterMeshValid() || BaseVertices.IsEmpty() || BaseVertices.Num() != CurrentVertices.Num())
+    {
+        return;
+    }
+
+    const int32 NumVertices = BaseVertices.Num();
+    const FProcMeshTangent FlatTangent(1.0f, 0.0f, 0.0f);
+
+    for (int32 Index = 0; Index < NumVertices; ++Index)
+    {
+        CurrentVertices[Index] = BaseVertices[Index];
+        Normals[Index] = FVector::UpVector;
+        Tangents[Index] = FlatTangent;
+    }
+
+    UploadDynamicWaveFrameToComponent();
+}
+
+void AWaterPlaneActor::SetWavesEnabled(bool bNewEnabled)
+{
+    bEnableWaves = bNewEnabled;
+
+    RefreshTickState();
+    UpdateGlobalWaterMPC();
+
+    if (!bEnableWaves)
+    {
+        if (ActiveRipples.IsEmpty() && ActiveWakeSegments.IsEmpty())
+        {
+            ResetToFlatSurface();
+        }
+        else if (SimulationMode == EWaterSimulationMode::CPU_ProceduralMesh)
+        {
+            UpdateWaveSimulation(CurrentWaveTime);
+        }
+
+        return;
+    }
+
+    if (SimulationMode == EWaterSimulationMode::CPU_ProceduralMesh)
+    {
+        UpdateWaveSimulation(CurrentWaveTime);
+    }
+}
+
+void AWaterPlaneActor::SetWaveParams(int32 WaveIndex, const FWaterWaveParams& NewParams)
+{
+    if (!Waves.IsValidIndex(WaveIndex))
+    {
+        UE_LOG(
+            LogWaterPlane,
+            Warning,
+            TEXT("[%s] SetWaveParams: Invalid WaveIndex %d (NumWaves = %d)."),
+            *GetName(),
+            WaveIndex,
+            Waves.Num()
+        );
+        return;
+    }
+
+    Waves[WaveIndex] = NewParams;
+
+    UpdateGlobalWaterMPC();
+
+    if (bEnableWaves && SimulationMode == EWaterSimulationMode::CPU_ProceduralMesh && IsWaterMeshValid())
+    {
+        UpdateWaveSimulation(CurrentWaveTime);
+    }
+}`;
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function highlightCppLine(line) {
+      let html = escapeHtml(line);
+      html = html.replace(/(".*?")/g, '<span class="tok-str">$1</span>');
+      html = html.replace(
+        /\b(AWaterPlaneActor|FWaterWaveSolver|FVector|FVector2D|FTransform|FProcMeshTangent|FWaterWaveParams|EWaterSimulationMode|UE_SMALL_NUMBER|LogWaterPlane|Warning|CPU_ProceduralMesh)\b/g,
+        '<span class="tok-type">$1</span>'
+      );
+      html = html.replace(
+        /\b(if|else|return|for)\b/g,
+        '<span class="tok-ctrl">$1</span>'
+      );
+      html = html.replace(
+        /\b(void|const|bool|float|int32|auto|constexpr|true|false)\b/g,
+        '<span class="tok-kw">$1</span>'
+      );
+      html = html.replace(
+        /\b(UpdateWaveSimulation|IsWaterMeshValid|IsEmpty|Num|PrepareWaves|Reset|ResetToFlatSurface|GetActorTransform|TransformPosition|EvaluateDisplacementAndBasis|EvaluateImpactRipples|EvaluateBoatWakes|GetSafeNormal|InverseTransformVectorNoScale|ParallelFor|UploadDynamicWaveFrameToComponent|SetWavesEnabled|RefreshTickState|UpdateGlobalWaterMPC|SetWaveParams|IsValidIndex|UE_LOG|TEXT|GetName|UpdateVertex)\b/g,
+        '<span class="tok-fn">$1</span>'
+      );
+      html = html.replace(
+        /\b(\d+\.\d+f|\d+)\b/g,
+        '<span class="tok-num">$1</span>'
+      );
+      return html;
+    }
+
+    const vscodeCodeTrack = document.getElementById("vscodeCodeTrack");
+    const vscodeMinimapTrack = document.getElementById("vscodeMinimapTrack");
+    const vscodeGhostTrack = document.getElementById("vscodeGhostTrack");
+
+    if (vscodeCodeTrack) {
+      const lines = SAMPLE_CODE_RAW.split("\n");
+      const buildBlockHtml = () =>
+        lines
+          .map((line, i) => {
+            const ln = i + 1;
+            const activeClass = ln === 45 || ln === 132 ? " active-line" : "";
+            return `<div class="vscode-line${activeClass}"><span class="vscode-ln">${ln}</span><span class="vscode-code-text">${highlightCppLine(line)}</span></div>`;
+          })
+          .join("");
+
+      const blockHtml = `<div class="vscode-code-block">${buildBlockHtml()}</div>`;
+      vscodeCodeTrack.innerHTML = blockHtml + blockHtml;
+
+      if (vscodeMinimapTrack) {
+        vscodeMinimapTrack.textContent = SAMPLE_CODE_RAW + "\n" + SAMPLE_CODE_RAW;
+      }
+      if (vscodeGhostTrack) {
+        vscodeGhostTrack.textContent = SAMPLE_CODE_RAW + "\n" + SAMPLE_CODE_RAW;
+      }
+    }
+
     const reviewsViewport = document.getElementById("reviewsViewport");
     const reviewsTrack = document.getElementById("reviewsTrack");
     if (reviewsViewport && reviewsTrack) {
@@ -2705,7 +3482,7 @@
           topoStage.getAttribute("data-full-src"),
           topoStage.getAttribute("data-title"),
           topoStage.getAttribute("data-desc"),
-          6
+          8
         );
       });
     }

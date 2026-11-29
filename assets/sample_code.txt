@@ -1,0 +1,218 @@
+
+void AWaterPlaneActor::UpdateWaveSimulation(float TimeSeconds)
+{
+	if (!IsWaterMeshValid() || BaseVertices.IsEmpty() || BaseVertices.Num() != CurrentVertices.Num())
+	{
+		return;
+	}
+
+	if (bEnableWaves)
+	{
+		FWaterWaveSolver::PrepareWaves(Waves, GlobalWaveAmplitudeScale, PreparedWavesCache);
+	}
+	else
+	{
+		PreparedWavesCache.Reset();
+	}
+
+	const bool bHasRipples = ImpactRippleSettings.bEnableImpactRipples && !ActiveRipples.IsEmpty();
+	const bool bHasWakes = WakeSettings.bEnableBoatWakes && !ActiveWakeSegments.IsEmpty();
+
+	if (PreparedWavesCache.IsEmpty() && !bHasRipples && !bHasWakes)
+	{
+		ResetToFlatSurface();
+		return;
+	}
+
+	const int32 NumVertices = BaseVertices.Num();
+	const FTransform Transform = GetActorTransform();
+	const bool bUseEdgeMask = GridSettings.bGenerateEdgeFadeVertexColor && VertexColors.Num() == NumVertices;
+
+	auto UpdateVertex = [&](int32 Index)
+	{
+		const FVector& BasePosition = BaseVertices[Index];
+		const FVector WorldPosition = Transform.TransformPosition(BasePosition);
+		const FVector2D WorldXY(WorldPosition.X, WorldPosition.Y);
+
+		const float EdgeMask = bUseEdgeMask ? VertexColors[Index].R : 1.0f;
+
+		FVector WorldOffset = FVector::ZeroVector;
+		FVector WorldNormal = FVector::UpVector;
+		FVector WorldTangent(1.0f, 0.0f, 0.0f);
+
+		if (!PreparedWavesCache.IsEmpty())
+		{
+			FWaterWaveSolver::EvaluateDisplacementAndBasis(
+				WorldXY,
+				TimeSeconds,
+				PreparedWavesCache,
+				WaveRandomnessSettings,
+				EdgeMask,
+				WorldOffset,
+				WorldNormal,
+				WorldTangent
+			);
+		}
+
+		const FVector2D SamplePosition = WorldXY + FVector2D(WorldOffset.X, WorldOffset.Y);
+
+		float ExtraHeight = 0.0f;
+		float SlopeX = 0.0f;
+		float SlopeY = 0.0f;
+
+		if (bHasRipples)
+		{
+			float RippleHeight = 0.0f;
+			float RippleSlopeX = 0.0f;
+			float RippleSlopeY = 0.0f;
+
+			FWaterWaveSolver::EvaluateImpactRipples(
+				SamplePosition,
+				TimeSeconds,
+				ActiveRipples,
+				RippleHeight,
+				RippleSlopeX,
+				RippleSlopeY
+			);
+
+			ExtraHeight += RippleHeight;
+			SlopeX += RippleSlopeX;
+			SlopeY += RippleSlopeY;
+		}
+
+		if (bHasWakes)
+		{
+			float WakeHeight = 0.0f;
+			float WakeSlopeX = 0.0f;
+			float WakeSlopeY = 0.0f;
+
+			FWaterWaveSolver::EvaluateBoatWakes(
+				SamplePosition,
+				TimeSeconds,
+				ActiveWakeSegments,
+				WakeSettings,
+				WakeHeight,
+				WakeSlopeX,
+				WakeSlopeY
+			);
+
+			ExtraHeight += WakeHeight;
+			SlopeX += WakeSlopeX;
+			SlopeY += WakeSlopeY;
+		}
+
+		if (bHasRipples || bHasWakes)
+		{
+			WorldOffset.Z += ExtraHeight * EdgeMask;
+
+			WorldNormal = (
+				WorldNormal + FVector(-SlopeX * EdgeMask, -SlopeY * EdgeMask, 0.0f)
+			).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
+
+			WorldTangent = FVector(
+				1.0f,
+				0.0f,
+				WorldTangent.Z + SlopeX * EdgeMask
+			).GetSafeNormal(UE_SMALL_NUMBER, FVector(1.0f, 0.0f, 0.0f));
+		}
+
+		const FVector LocalOffset = Transform.InverseTransformVectorNoScale(WorldOffset);
+		const FVector LocalNormal = Transform.InverseTransformVectorNoScale(WorldNormal).GetSafeNormal();
+		const FVector LocalTangent = Transform.InverseTransformVectorNoScale(WorldTangent).GetSafeNormal();
+
+		CurrentVertices[Index] = BasePosition + LocalOffset;
+		Normals[Index] = LocalNormal;
+		Tangents[Index] = FProcMeshTangent(LocalTangent, false);
+	};
+
+	constexpr int32 ParallelThreshold = 1024;
+
+	if (bUseMultithreadedWaveUpdate && NumVertices >= ParallelThreshold)
+	{
+		ParallelFor(NumVertices, UpdateVertex);
+	}
+	else
+	{
+		for (int32 Index = 0; Index < NumVertices; ++Index)
+		{
+			UpdateVertex(Index);
+		}
+	}
+
+	UploadDynamicWaveFrameToComponent();
+}
+
+
+void AWaterPlaneActor::ResetToFlatSurface()
+{
+	if (!IsWaterMeshValid() || BaseVertices.IsEmpty() || BaseVertices.Num() != CurrentVertices.Num())
+	{
+		return;
+	}
+
+	const int32 NumVertices = BaseVertices.Num();
+	const FProcMeshTangent FlatTangent(1.0f, 0.0f, 0.0f);
+
+	for (int32 Index = 0; Index < NumVertices; ++Index)
+	{
+		CurrentVertices[Index] = BaseVertices[Index];
+		Normals[Index] = FVector::UpVector;
+		Tangents[Index] = FlatTangent;
+	}
+
+	UploadDynamicWaveFrameToComponent();
+}
+
+
+void AWaterPlaneActor::SetWavesEnabled(bool bNewEnabled)
+{
+	bEnableWaves = bNewEnabled;
+
+	RefreshTickState();
+	UpdateGlobalWaterMPC();
+
+	if (!bEnableWaves)
+	{
+		if (ActiveRipples.IsEmpty() && ActiveWakeSegments.IsEmpty())
+		{
+			ResetToFlatSurface();
+		}
+		else if (SimulationMode == EWaterSimulationMode::CPU_ProceduralMesh)
+		{
+			UpdateWaveSimulation(CurrentWaveTime);
+		}
+
+		return;
+	}
+
+	if (SimulationMode == EWaterSimulationMode::CPU_ProceduralMesh)
+	{
+		UpdateWaveSimulation(CurrentWaveTime);
+	}
+}
+
+
+void AWaterPlaneActor::SetWaveParams(int32 WaveIndex, const FWaterWaveParams& NewParams)
+{
+	if (!Waves.IsValidIndex(WaveIndex))
+	{
+		UE_LOG(
+			LogWaterPlane,
+			Warning,
+			TEXT("[%s] SetWaveParams: Invalid WaveIndex %d (NumWaves = %d)."),
+			*GetName(),
+			WaveIndex,
+			Waves.Num()
+		);
+		return;
+	}
+
+	Waves[WaveIndex] = NewParams;
+
+	UpdateGlobalWaterMPC();
+
+	if (bEnableWaves && SimulationMode == EWaterSimulationMode::CPU_ProceduralMesh && IsWaterMeshValid())
+	{
+		UpdateWaveSimulation(CurrentWaveTime);
+	}
+}
